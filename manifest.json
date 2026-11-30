@@ -1,0 +1,18 @@
+{
+  "name": "Famiplan — Family Planner & Home Manager",
+  "short_name": "Famiplan",
+  "description": "Aplikasi perencanaan makan keluarga 30 hari, stok freezer, belanja, batch cooking, dan catatan rumah tangga.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f6f8f7",
+  "theme_color": "#059669",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
