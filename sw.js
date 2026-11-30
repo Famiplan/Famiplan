@@ -1,17 +1,18 @@
-const CACHE_NAME = 'famiplan-cache-v1';
-const ASSETS = ['./', './index.html', './manifest.json', './icon.svg'];
-// Konfigurasi Supabase (ganti dengan Project URL & Anon/Publishable Key milikmu)
-const SUPABASE_URL = 'https://fqkgwjizfuiaxftpahgy.supabase.co
+// Konfigurasi Supabase
+const SUPABASE_URL = 'https://fqkgwjizfuiaxftpahgy.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_TF_iFGlIuz0Ud6J6hjEIgQ_LBFFpnvk';
-const FAMILY_ID = 'keluarga-utama'; // Bisa diganti ID keluarga masing-masing
+const FAMILY_ID = 'keluarga-utama';
 
 const supabaseClient =
   SUPABASE_URL.startsWith('https://') &&
-  !SUPABASE_URL.includes('') &&
-  SUPABASE_ANON_KEY &&
-  !SUPABASE_ANON_KEY.includes('sb_publishable_TF_iFGlIuz0Ud6J6hjEIgQ_LBFFpnvk')
-    ? window.supabase.createClient(https://fqkgwjizfuiaxftpahgy.supabase.co, sb_publishable_TF_iFGlIuz0Ud6J6hjEIgQ_LBFFpnvk)
+  !SUPABASE_URL.includes('YOUR-PROJECT-REF') &&
+  Boolean(SUPABASE_ANON_KEY) &&
+  !SUPABASE_ANON_KEY.includes('YOUR-ANON') &&
+  window.supabase &&
+  typeof window.supabase.createClient === 'function'
+    ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
     : null;
+
 async function loadFromCloud() {
   if (!supabaseClient) return;
   try {
@@ -65,26 +66,3 @@ function saveState(silent = true) {
   syncToCloud();
   if (!silent) showToast('Perubahan tersimpan');
 }
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).catch(() => {})
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
-});
