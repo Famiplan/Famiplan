@@ -1,7 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#059669" />
@@ -13,6 +12,7 @@
   <link rel="icon" type="image/svg+xml" href="icon.svg" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://unpkg.com/lucide@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -70,14 +70,17 @@
   <!-- TOP HEADER -->
   <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs">
     <div class="max-w-6xl mx-auto px-2.5 sm:px-6 h-14 sm:h-16 flex items-center justify-between gap-1.5 sm:gap-2">
-      <!-- Brand Logo -->
+      <!-- Brand Logo + Cloud Sync Indicator -->
       <div class="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
         <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center shadow-sm shadow-emerald-600/20">
           <i data-lucide="chef-hat" class="w-4 h-4 sm:w-5 sm:h-5"></i>
         </div>
         <div class="leading-tight">
-          <span class="font-extrabold text-slate-900 text-[13px] sm:text-base tracking-tight block">Famiplan</span>
-          <span class="text-[10px] font-medium text-emerald-600 hidden md:block">Family Planner &amp; Home Manager</span>
+          <div class="flex items-center gap-1.5">
+            <span class="font-extrabold text-slate-900 text-[13px] sm:text-base tracking-tight">Famiplan</span>
+            <span id="cloudStatusDot" title="Status Sinkronisasi" class="w-2 h-2 rounded-full bg-slate-300 inline-block"></span>
+          </div>
+          <span id="cloudStatusText" class="text-[10px] font-medium text-slate-500 hidden md:block">Mode Lokal</span>
         </div>
       </div>
 
@@ -89,8 +92,11 @@
         </select>
       </div>
 
-      <!-- Action Buttons: Export, Import, Reset -->
+      <!-- Action Buttons: Cloud Sync, Export, Import, Reset -->
       <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button onclick="openCloudModal()" title="Pengaturan Supabase Cloud" class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border border-slate-200 bg-white hover:bg-sky-50 hover:border-sky-200 text-sky-600 flex items-center justify-center transition">
+          <i data-lucide="cloud" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
+        </button>
         <button onclick="exportData()" title="Export Backup JSON" class="w-7 h-7 sm:w-9 sm:h-9 rounded-lg sm:rounded-xl border border-slate-200 bg-white hover:bg-emerald-50 hover:border-emerald-200 text-emerald-600 flex items-center justify-center transition">
           <i data-lucide="download" class="w-3.5 h-3.5 sm:w-4 sm:h-4"></i>
         </button>
@@ -116,16 +122,21 @@
       <!-- 1. Bulan Overview Card -->
       <div class="bg-white rounded-2xl border border-slate-200/80 p-5 shadow-xs">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold tracking-wide uppercase">
-            <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> BULAN AKTIF
-          </span>
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold tracking-wide uppercase">
+              <i data-lucide="calendar-check" class="w-3.5 h-3.5"></i> BULAN AKTIF
+            </span>
+            <button onclick="openCloudModal()" id="dashSyncPill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 text-slate-600 hover:text-sky-700 text-[11px] font-semibold transition">
+              <i data-lucide="cloud-off" class="w-3.5 h-3.5"></i> <span>Hubungkan Supabase</span>
+            </button>
+          </div>
           <button onclick="jumpToToday()" class="text-xs font-semibold text-emerald-600 hover:text-emerald-700 flex items-center gap-1">
             Lompat ke Hari Ini <i data-lucide="arrow-down-right" class="w-3.5 h-3.5"></i>
           </button>
         </div>
 
         <h1 id="dashMonthTitle" class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Desember 2026</h1>
-        <p class="text-xs sm:text-sm text-slate-500 mt-1">Perencanaan makan keluarga 30 hari terintegrasi dengan stok freezer.</p>
+        <p class="text-xs sm:text-sm text-slate-500 mt-1">Perencanaan makan keluarga 30 hari terintegrasi dengan stok freezer &amp; Supabase Cloud.</p>
 
         <!-- Progress Bar -->
         <div class="mt-4 bg-slate-50 rounded-xl p-3.5 border border-slate-200/60">
@@ -471,6 +482,52 @@
     </div>
   </nav>
 
+  <!-- SUPABASE CLOUD CONFIGURATION MODAL -->
+  <div id="cloudModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <i data-lucide="database" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Sinkronisasi Supabase Cloud</h3>
+            <p class="text-xs text-slate-500">Hubungkan ke tabel <code class="bg-slate-100 px-1 rounded">famiplan_states</code> milikmu</p>
+          </div>
+        </div>
+        <button onclick="closeCloudModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveCloudConfig(event)" class="space-y-3">
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Supabase Project URL</label>
+          <input id="cfgSupabaseUrl" type="url" required placeholder="https://xxxxxxxxxxxx.supabase.co" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Supabase Anon / Publishable Key</label>
+          <input id="cfgSupabaseKey" type="text" required placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sky-500" />
+        </div>
+        <div>
+          <label class="block text-[11px] font-bold text-slate-700 mb-1">Family ID (Kode Keluarga)</label>
+          <input id="cfgFamilyId" type="text" required placeholder="keluarga-utama" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sky-500" />
+          <p class="text-[11px] text-slate-400 mt-1">Gunakan Family ID yang sama di HP lain agar data otomatis sinkron.</p>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="forcePushToCloud()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 transition">
+            <i data-lucide="upload-cloud" class="w-3.5 h-3.5"></i> Push Data Sekarang
+          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="closeCloudModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tutup</button>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Simpan &amp; Sinkron</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <!-- CUSTOM CONFIRMATION MODAL -->
   <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
     <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-xl border border-slate-200 space-y-4">
@@ -498,7 +555,14 @@
 
   <script>
     const STORAGE_KEY = 'famiplan_v1';
+    const CLOUD_CFG_KEY = 'famiplan_supabase_cfg_v1';
     const LEGACY_KEYS = ['dapur_keluarga_v5', 'dapur_keluarga_v4'];
+
+    // Opsional: Bisa juga diisi langsung di sini jika ingin hardcode sebelum deploy
+    const DEFAULT_SUPABASE_URL = '';
+    const DEFAULT_SUPABASE_ANON_KEY = '';
+    const DEFAULT_FAMILY_ID = 'keluarga-utama';
+
     const MONTHS_ID = [
       'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
       'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
@@ -506,6 +570,189 @@
     const DAYS_SHORT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
     const DAYS_FULL = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
     const WEEK_ORDER = ['Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu', 'Minggu'];
+
+    let supabaseClient = null;
+    let cloudConfig = loadCloudConfig();
+
+    function loadCloudConfig() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
+        return {
+          url: saved.url || DEFAULT_SUPABASE_URL,
+          key: saved.key || DEFAULT_SUPABASE_ANON_KEY,
+          familyId: saved.familyId || DEFAULT_FAMILY_ID
+        };
+      } catch (e) {
+        return { url: DEFAULT_SUPABASE_URL, key: DEFAULT_SUPABASE_ANON_KEY, familyId: DEFAULT_FAMILY_ID };
+      }
+    }
+
+    function initSupabaseClient() {
+      if (
+        cloudConfig.url &&
+        cloudConfig.url.startsWith('https://') &&
+        cloudConfig.key &&
+        window.supabase &&
+        typeof window.supabase.createClient === 'function'
+      ) {
+        supabaseClient = window.supabase.createClient(cloudConfig.url.trim(), cloudConfig.key.trim());
+        updateCloudUI('connected', `Cloud: ${cloudConfig.familyId}`);
+      } else {
+        supabaseClient = null;
+        updateCloudUI('local', 'Mode Lokal');
+      }
+    }
+
+    function updateCloudUI(status, label) {
+      const dot = document.getElementById('cloudStatusDot');
+      const text = document.getElementById('cloudStatusText');
+      const pill = document.getElementById('dashSyncPill');
+
+      if (dot) {
+        dot.className = 'w-2 h-2 rounded-full inline-block ' + (
+          status === 'synced' ? 'bg-emerald-500' :
+          status === 'connected' ? 'bg-sky-500' :
+          status === 'syncing' ? 'bg-amber-400 animate-pulse' :
+          status === 'error' ? 'bg-rose-500' : 'bg-slate-300'
+        );
+      }
+      if (text) text.textContent = label;
+      if (pill) {
+        if (status === 'local') {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-sky-50 text-slate-600 hover:text-sky-700 text-[11px] font-semibold transition';
+          pill.innerHTML = `<i data-lucide="cloud-off" class="w-3.5 h-3.5"></i> <span>Hubungkan Supabase</span>`;
+        } else if (status === 'error') {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-semibold transition';
+          pill.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> <span>Cek Koneksi Supabase</span>`;
+        } else {
+          pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 text-[11px] font-semibold transition';
+          pill.innerHTML = `<i data-lucide="cloud-check" class="w-3.5 h-3.5"></i> <span>${escapeHtml(label)}</span>`;
+        }
+      }
+    }
+
+    function openCloudModal() {
+      document.getElementById('cfgSupabaseUrl').value = cloudConfig.url || '';
+      document.getElementById('cfgSupabaseKey').value = cloudConfig.key || '';
+      document.getElementById('cfgFamilyId').value = cloudConfig.familyId || 'keluarga-utama';
+      const modal = document.getElementById('cloudModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeCloudModal() {
+      const modal = document.getElementById('cloudModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    async function saveCloudConfig(e) {
+      e.preventDefault();
+      cloudConfig = {
+        url: document.getElementById('cfgSupabaseUrl').value.trim(),
+        key: document.getElementById('cfgSupabaseKey').value.trim(),
+        familyId: document.getElementById('cfgFamilyId').value.trim() || 'keluarga-utama'
+      };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+      initSupabaseClient();
+      closeCloudModal();
+      await loadFromCloud(true);
+    }
+
+    async function forcePushToCloud() {
+      cloudConfig = {
+        url: document.getElementById('cfgSupabaseUrl').value.trim(),
+        key: document.getElementById('cfgSupabaseKey').value.trim(),
+        familyId: document.getElementById('cfgFamilyId').value.trim() || 'keluarga-utama'
+      };
+      localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+      initSupabaseClient();
+      if (!supabaseClient) {
+        showToast('Isi URL & Anon Key Supabase dulu');
+        return;
+      }
+      const ok = await syncToCloud();
+      if (ok) {
+        closeCloudModal();
+        showToast('Data lokal berhasil dikirim ke Supabase!');
+      }
+    }
+
+    async function loadFromCloud(pushIfEmpty = false) {
+      if (!supabaseClient) return;
+      updateCloudUI('syncing', 'Menyinkronkan...');
+      lucide.createIcons();
+      try {
+        const { data, error } = await supabaseClient
+          .from('famiplan_states')
+          .select('payload')
+          .eq('family_id', cloudConfig.familyId)
+          .maybeSingle();
+
+        if (error) {
+          console.error('Supabase load error:', error.message);
+          updateCloudUI('error', 'Gagal Sync');
+          lucide.createIcons();
+          showToast('Error Supabase: ' + error.message);
+          return;
+        }
+
+        if (data && data.payload) {
+          state = { ...getDefaultData(), ...data.payload };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          initHeaderSelectors();
+          renderAll();
+          updateCloudUI('synced', `Tersinkron (${cloudConfig.familyId})`);
+          lucide.createIcons();
+          showToast('Data dimuat dari Supabase!');
+        } else if (pushIfEmpty) {
+          const pushed = await syncToCloud();
+          if (pushed) showToast('Data awal dikirim ke Supabase!');
+        } else {
+          updateCloudUI('connected', `Siap Sync (${cloudConfig.familyId})`);
+          lucide.createIcons();
+        }
+      } catch (err) {
+        console.error('Cloud load exception:', err);
+        updateCloudUI('error', 'Offline / Error');
+        lucide.createIcons();
+      }
+    }
+
+    async function syncToCloud() {
+      if (!supabaseClient) return false;
+      updateCloudUI('syncing', 'Menyimpan ke Cloud...');
+      try {
+        const { error } = await supabaseClient
+          .from('famiplan_states')
+          .upsert(
+            {
+              family_id: cloudConfig.familyId,
+              payload: state,
+              updated_at: new Date().toISOString()
+            },
+            { onConflict: 'family_id' }
+          );
+
+        if (error) {
+          console.error('Supabase upsert error:', error.message);
+          updateCloudUI('error', 'Gagal Simpan Cloud');
+          lucide.createIcons();
+          showToast('Gagal simpan ke Supabase: ' + error.message);
+          return false;
+        }
+
+        updateCloudUI('synced', `Tersinkron (${cloudConfig.familyId})`);
+        lucide.createIcons();
+        return true;
+      } catch (err) {
+        console.error('Cloud upsert exception:', err);
+        updateCloudUI('error', 'Gagal Simpan Cloud');
+        lucide.createIcons();
+        return false;
+      }
+    }
 
     function getDefaultData() {
       const monthly = {};
@@ -592,6 +839,7 @@
 
     function saveState(silent = true) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      syncToCloud();
       if (!silent) showToast('Perubahan tersimpan');
     }
 
@@ -603,7 +851,7 @@
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => {
         el.classList.add('opacity-0', 'translate-y-2');
-      }, 2200);
+      }, 2400);
     }
 
     let confirmCallback = null;
@@ -929,7 +1177,7 @@
       notesTimer = setTimeout(() => {
         saveState();
         status.textContent = 'Tersimpan';
-      }, 400);
+      }, 450);
     }
 
     function buildMenuOptions(selectedValue, placeholder = '— Pilih Menu —') {
@@ -1015,448 +1263,4 @@
           <div class="bg-white rounded-2xl border ${isToday ? 'border-emerald-400 ring-2 ring-emerald-500/10' : 'border-slate-200/80'} p-3.5 shadow-xs space-y-2.5">
             <div class="flex items-center justify-between pb-2 border-b border-slate-100">
               <div class="flex items-center gap-2">
-                <span class="w-7 h-7 rounded-xl ${isToday ? 'bg-emerald-600 text-white' : info.isWeekend ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'} flex items-center justify-center text-xs font-extrabold">${d}</span>
-                <div>
-                  <span class="text-xs font-extrabold text-slate-800">${info.fullDay}, ${d} ${MONTHS_ID[state.month]}</span>
-                </div>
-              </div>
-              ${isToday ? '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">Hari Ini</span>' : info.isWeekend ? '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 text-[10px] font-bold">Weekend</span>' : ''}
-            </div>
-
-            <div class="grid grid-cols-1 gap-2">
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-center">Siang</span>
-                <select onchange="updateMonthlyCell(${d}, 'siang', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.siang, '— Pilih Siang —')}
-                </select>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-center">Malam</span>
-                <select onchange="updateMonthlyCell(${d}, 'malam', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.malam, '— Pilih Malam —')}
-                </select>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-center">Bekal</span>
-                <select onchange="updateMonthlyCell(${d}, 'bekal', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.bekal, '— Pilih Bekal —')}
-                </select>
-              </div>
-
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-sky-100 text-sky-800 text-center">Defrost</span>
-                <select onchange="updateMonthlyCell(${d}, 'defrost', this.value)" class="flex-1 min-w-0 bg-sky-50/70 border border-sky-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-sky-900">
-                  ${buildDefrostOptions(d, row.defrost)}
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      }
-
-      desktopBody.innerHTML = desktopHtml;
-      mobileCards.innerHTML = mobileHtml;
-    }
-
-    function updateMonthlyCell(day, field, value) {
-      if (!state.monthlyPlan[day]) {
-        state.monthlyPlan[day] = { siang: '', malam: '', bekal: '', defrost: '' };
-      }
-      state.monthlyPlan[day][field] = value;
-
-      if (field !== 'defrost' && !state.monthlyPlan[day].defrost) {
-        const sug = getSuggestedComponentsForDay(day);
-        if (sug.length > 0) {
-          state.monthlyPlan[day].defrost = sug.join(', ');
-        }
-      }
-
-      saveState();
-      renderMonthlyPlanner();
-      renderDashboard();
-      lucide.createIcons();
-    }
-
-    function autoFillAllDefrost() {
-      let updated = 0;
-      for (let d = 1; d <= 30; d++) {
-        const sug = getSuggestedComponentsForDay(d);
-        if (sug.length > 0) {
-          state.monthlyPlan[d].defrost = sug.join(', ');
-          updated++;
-        }
-      }
-      saveState();
-      renderMonthlyPlanner();
-      renderDashboard();
-      lucide.createIcons();
-      showToast(`Defrost otomatis diisi untuk ${updated} hari`);
-    }
-
-    function clearMonthlyPlan() {
-      openConfirmModal(
-        'Kosongkan Jadwal 30 Hari?',
-        'Seluruh pilihan menu siang, malam, bekal, dan defrost bulan ini akan dihapus.',
-        () => {
-          for (let d = 1; d <= 30; d++) {
-            state.monthlyPlan[d] = { siang: '', malam: '', bekal: '', defrost: '' };
-          }
-          saveState();
-          renderMonthlyPlanner();
-          renderDashboard();
-          lucide.createIcons();
-          showToast('Jadwal 30 hari dikosongkan');
-        }
-      );
-    }
-
-    function renderWeeklyPlanner() {
-      const desktopBody = document.getElementById('weeklyDesktopBody');
-      const mobileCards = document.getElementById('weeklyMobileCards');
-
-      let desktopHtml = '';
-      let mobileHtml = '';
-
-      WEEK_ORDER.forEach(dayName => {
-        const row = state.weeklyPlan[dayName] || { siang: '', malam: '', bekal: '' };
-        const isWeekend = dayName === 'Sabtu' || dayName === 'Minggu';
-
-        desktopHtml += `
-          <tr class="${isWeekend ? 'bg-amber-50/30' : 'hover:bg-slate-50/80'}">
-            <td class="py-3 px-4 font-extrabold text-xs ${isWeekend ? 'text-amber-700' : 'text-slate-800'}">
-              ${dayName}
-            </td>
-            <td class="py-2.5 px-3">
-              <select onchange="updateWeeklyCell('${dayName}', 'siang', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-800">
-                ${buildMenuOptions(row.siang, '— Pilih Siang —')}
-              </select>
-            </td>
-            <td class="py-2.5 px-3">
-              <select onchange="updateWeeklyCell('${dayName}', 'malam', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-800">
-                ${buildMenuOptions(row.malam, '— Pilih Malam —')}
-              </select>
-            </td>
-            <td class="py-2.5 px-4">
-              <select onchange="updateWeeklyCell('${dayName}', 'bekal', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-800">
-                ${buildMenuOptions(row.bekal, '— Pilih Bekal —')}
-              </select>
-            </td>
-          </tr>
-        `;
-
-        mobileHtml += `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs space-y-2.5">
-            <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
-              <span class="text-xs font-extrabold ${isWeekend ? 'text-amber-700' : 'text-slate-800'}">${dayName}</span>
-              ${isWeekend ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Akhir Pekan</span>' : ''}
-            </div>
-            <div class="space-y-2">
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-center">Siang</span>
-                <select onchange="updateWeeklyCell('${dayName}', 'siang', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.siang, '— Pilih Siang —')}
-                </select>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-center">Malam</span>
-                <select onchange="updateWeeklyCell('${dayName}', 'malam', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.malam, '— Pilih Malam —')}
-                </select>
-              </div>
-              <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-center">Bekal</span>
-                <select onchange="updateWeeklyCell('${dayName}', 'bekal', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.bekal, '— Pilih Bekal —')}
-                </select>
-              </div>
-            </div>
-          </div>
-        `;
-      });
-
-      desktopBody.innerHTML = desktopHtml;
-      mobileCards.innerHTML = mobileHtml;
-    }
-
-    function updateWeeklyCell(dayName, field, value) {
-      if (!state.weeklyPlan[dayName]) {
-        state.weeklyPlan[dayName] = { siang: '', malam: '', bekal: '' };
-      }
-      state.weeklyPlan[dayName][field] = value;
-      saveState();
-    }
-
-    function applyWeeklyToFirst7Days() {
-      for (let d = 1; d <= 7; d++) {
-        const info = getDayInfo(d);
-        const tpl = state.weeklyPlan[info.fullDay] || { siang: '', malam: '', bekal: '' };
-        state.monthlyPlan[d] = {
-          siang: tpl.siang,
-          malam: tpl.malam,
-          bekal: tpl.bekal,
-          defrost: ''
-        };
-        const sug = getSuggestedComponentsForDay(d);
-        if (sug.length > 0) {
-          state.monthlyPlan[d].defrost = sug.join(', ');
-        }
-      }
-      saveState();
-      renderAll();
-      showToast('Template mingguan diterapkan ke Hari 1–7!');
-    }
-
-    function renderMasterMenu() {
-      document.getElementById('menuBadgeCount').textContent = `${state.masterMenus.length} Menu Tersimpan`;
-      const grid = document.getElementById('masterMenuGrid');
-
-      grid.innerHTML = state.masterMenus.map(menu => {
-        const linkedComps = state.components.filter(c => c.menus.includes(menu.name));
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${escapeHtml(menu.category)}</span>
-                <button onclick="deleteMasterMenu('${menu.id}')" title="Hapus Menu" class="text-slate-400 hover:text-rose-500 p-1">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-              <h3 class="text-base font-extrabold text-slate-900 mt-2">${escapeHtml(menu.name)}</h3>
-              <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(menu.note || 'Menu andalan keluarga')}</p>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100">
-              <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Komponen Freezer:</span>
-              <div class="flex flex-wrap gap-1.5">
-                ${linkedComps.length > 0
-                  ? linkedComps.map(c => `<span class="px-2 py-0.5 rounded-md bg-sky-50 text-sky-700 border border-sky-200/60 text-[11px] font-semibold inline-flex items-center gap-1"><i data-lucide="snowflake" class="w-3 h-3"></i>${escapeHtml(c.name)}</span>`).join('')
-                  : '<span class="text-[11px] text-slate-400 italic">Belum terhubung ke komponen</span>'
-                }
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function addMasterMenu(e) {
-      e.preventDefault();
-      const nameInput = document.getElementById('newMenuName');
-      const catInput = document.getElementById('newMenuCategory');
-      const noteInput = document.getElementById('newMenuNote');
-
-      const name = nameInput.value.trim();
-      if (!name) return;
-
-      if (state.masterMenus.some(m => m.name.toLowerCase() === name.toLowerCase())) {
-        showToast('Menu dengan nama tersebut sudah ada');
-        return;
-      }
-
-      state.masterMenus.push({
-        id: 'm' + Date.now(),
-        name,
-        category: catInput.value,
-        note: noteInput.value.trim()
-      });
-
-      nameInput.value = '';
-      noteInput.value = '';
-      saveState(false);
-      renderAll();
-    }
-
-    function deleteMasterMenu(id) {
-      openConfirmModal(
-        'Hapus Menu?',
-        'Menu ini akan dihapus dari Master Menu keluarga.',
-        () => {
-          state.masterMenus = state.masterMenus.filter(m => m.id !== id);
-          saveState(false);
-          renderAll();
-        }
-      );
-    }
-
-    function renderComponentDatabase() {
-      document.getElementById('compBadgeCount').textContent = `${state.components.length} Komponen`;
-
-      const cbContainer = document.getElementById('newCompMenuCheckboxes');
-      cbContainer.innerHTML = state.masterMenus.map(m => `
-        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer hover:border-sky-400">
-          <input type="checkbox" name="compMenuLink" value="${escapeHtml(m.name)}" class="rounded accent-sky-600" />
-          <span>${escapeHtml(m.name)}</span>
-        </label>
-      `).join('');
-
-      const grid = document.getElementById('componentGrid');
-      grid.innerHTML = state.components.map(comp => {
-        const badgeStyle = comp.status === 'Tersedia'
-          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
-          : comp.status === 'Menipis'
-          ? 'bg-amber-50 text-amber-700 border-amber-200'
-          : 'bg-rose-50 text-rose-700 border-rose-200';
-
-        return `
-          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 shadow-xs flex flex-col justify-between gap-3">
-            <div>
-              <div class="flex items-start justify-between gap-2">
-                <div class="flex items-center gap-2.5">
-                  <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-                    <i data-lucide="package" class="w-4 h-4"></i>
-                  </div>
-                  <div>
-                    <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(comp.name)}</h3>
-                    <p class="text-[11px] text-slate-500">${escapeHtml(comp.storage || 'Simpan di freezer')}</p>
-                  </div>
-                </div>
-                <button onclick="deleteComponent('${comp.id}')" title="Hapus Komponen" class="text-slate-400 hover:text-rose-500 p-1">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
-              </div>
-
-              <div class="mt-3 pt-3 border-t border-slate-100">
-                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">Digunakan Untuk Menu:</span>
-                <div class="flex flex-wrap items-center gap-1.5">
-                  ${comp.menus.map(m => `
-                    <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-800 text-xs font-bold inline-flex items-center gap-1">
-                      <i data-lucide="arrow-right" class="w-3 h-3 text-emerald-600"></i> ${escapeHtml(m)}
-                    </span>
-                  `).join('')}
-                </div>
-              </div>
-            </div>
-
-            <div class="pt-3 border-t border-slate-100 flex items-center justify-between gap-2">
-              <span class="text-[11px] font-semibold text-slate-500">Status Stok:</span>
-              <select onchange="updateComponentStatus('${comp.id}', this.value)" class="text-xs font-bold px-3 py-1 rounded-xl border ${badgeStyle} focus:outline-none cursor-pointer">
-                <option value="Tersedia" ${comp.status === 'Tersedia' ? 'selected' : ''}>Tersedia</option>
-                <option value="Menipis" ${comp.status === 'Menipis' ? 'selected' : ''}>Menipis</option>
-                <option value="Habis" ${comp.status === 'Habis' ? 'selected' : ''}>Habis</option>
-              </select>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function addComponent(e) {
-      e.preventDefault();
-      const nameInput = document.getElementById('newCompName');
-      const statusInput = document.getElementById('newCompStatus');
-      const storageInput = document.getElementById('newCompStorage');
-      const checkedMenus = Array.from(document.querySelectorAll('input[name="compMenuLink"]:checked')).map(cb => cb.value);
-
-      const name = nameInput.value.trim();
-      if (!name) return;
-
-      state.components.push({
-        id: 'c' + Date.now(),
-        name,
-        menus: checkedMenus,
-        status: statusInput.value,
-        storage: storageInput.value.trim()
-      });
-
-      nameInput.value = '';
-      storageInput.value = '';
-      saveState(false);
-      renderAll();
-    }
-
-    function updateComponentStatus(id, newStatus) {
-      const comp = state.components.find(c => c.id === id);
-      if (comp) comp.status = newStatus;
-      saveState(false);
-      renderComponentDatabase();
-      lucide.createIcons();
-    }
-
-    function deleteComponent(id) {
-      openConfirmModal(
-        'Hapus Komponen?',
-        'Komponen ini akan dihapus dari Component Database.',
-        () => {
-          state.components = state.components.filter(c => c.id !== id);
-          saveState(false);
-          renderAll();
-        }
-      );
-    }
-
-    function exportData() {
-      const dataStr = JSON.stringify(state, null, 2);
-      const blob = new Blob([dataStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `Famiplan_${MONTHS_ID[state.month]}_${state.year}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-      showToast('Backup JSON berhasil diunduh');
-    }
-
-    function importData(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = function(e) {
-        try {
-          const imported = JSON.parse(e.target.result);
-          state = { ...getDefaultData(), ...imported };
-          saveState();
-          initHeaderSelectors();
-          renderAll();
-          showToast('Data berhasil dipulihkan!');
-        } catch (err) {
-          showToast('File JSON tidak valid');
-        }
-      };
-      reader.readAsText(file);
-    }
-
-    function resetData() {
-      openConfirmModal(
-        'Reset ke Data Awal?',
-        'Semua perubahan lokal akan dikembalikan ke 5 menu & 5 komponen awal Famiplan.',
-        () => {
-          localStorage.removeItem(STORAGE_KEY);
-          state = getDefaultData();
-          saveState();
-          initHeaderSelectors();
-          renderAll();
-          showToast('Data dikembalikan ke awal');
-        }
-      );
-    }
-
-    function escapeHtml(str) {
-      if (!str) return '';
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderAll() {
-      renderDashboard();
-      renderMonthlyPlanner();
-      renderWeeklyPlanner();
-      renderMasterMenu();
-      renderComponentDatabase();
-      lucide.createIcons();
-    }
-
-    // Register lightweight offline Service Worker when served over HTTPS/localhost
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-      navigator.serviceWorker.register('./sw.js').catch(() => {});
-    }
-
-    initHeaderSelectors();
-    renderAll();
-  </script>
-</body>
-</html>
+                <span class="w-7 h-7 rounded-xl ${isToday ? 'bg-emerald-600 text-white' : info.isWeekend ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-800'} flex items-center justify-center text-xs font-extrabold">${d}<
