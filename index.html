@@ -643,11 +643,42 @@
 
     let cloudConfig = loadCloudConfig();
 
+    async function findExistingFamilyByName(familyName) {
+      if (!supabaseClient) return null;
+      const cleanName = String(familyName || '').trim();
+      if (!cleanName) return null;
+
+      try {
+        const { data, error } = await supabaseClient
+          .from('famiplan_states')
+          .select('family_id, family_name, updated_at')
+          .ilike('family_name', cleanName)
+          .order('updated_at', { ascending: false })
+          .limit(1);
+
+        if (error) {
+          console.error('Lookup family by name error:', error.message);
+          return null;
+        }
+
+        if (data && data.length > 0 && data[0].family_id) {
+          return {
+            family_id: data[0].family_id,
+            family_name: (data[0].family_name && String(data[0].family_name).trim()) || cleanName
+          };
+        }
+        return null;
+      } catch (err) {
+        console.error('Lookup family exception:', err);
+        return null;
+      }
+    }
+
     function loadCloudConfig() {
       try {
         const saved = JSON.parse(localStorage.getItem(CLOUD_CFG_KEY) || '{}');
-        const rawId = saved.familyId || DEFAULT_FAMILY_ID;
-        const normalizedId = isUuid(rawId) ? rawId : generateUuidV4();
+        const rawId = saved.familyId || '';
+        const normalizedId = isUuid(rawId) ? rawId : '';
         return {
           url: saved.url || DEFAULT_SUPABASE_URL,
           key: saved.key || DEFAULT_SUPABASE_ANON_KEY,
@@ -658,7 +689,7 @@
         return {
           url: DEFAULT_SUPABASE_URL,
           key: DEFAULT_SUPABASE_ANON_KEY,
-          familyId: generateUuidV4(),
+          familyId: '',
           familyName: 'Kaata Family'
         };
       }
@@ -673,7 +704,7 @@
         typeof window.supabase.createClient === 'function'
       ) {
         supabaseClient = window.supabase.createClient(cloudConfig.url.trim(), cloudConfig.key.trim());
-        updateCloudUI('connected', `Cloud: ${cloudConfig.familyId}`);
+        updateCloudUI('connected', `Cloud: ${cloudConfig.familyName || 'Siap'}`);
       } else {
         supabaseClient = null;
         updateCloudUI('local', 'Mode Lokal');
@@ -709,7 +740,7 @@
     function openCloudModal() {
       document.getElementById('cfgSupabaseUrl').value = cloudConfig.url || '';
       document.getElementById('cfgSupabaseKey').value = cloudConfig.key || '';
-      document.getElementById('cfgFamilyId').value = cloudConfig.familyId || generateUuidV4();
+      document.getElementById('cfgFamilyId').value = cloudConfig.familyId || '';
       const modal = document.getElementById('cloudModal');
       modal.classList.remove('hidden');
       modal.classList.add('flex');
@@ -763,7 +794,7 @@
 
         for (const row of (data || [])) {
           const cleanName = row.family_name ? String(row.family_name).trim() : '';
-          if (!cleanName || !row.family_id) continue;
+          if (!cleanName || !row.family_id || !isUuid(row.family_id)) continue;
           const key = cleanName.toLowerCase();
           if (seen.has(key)) continue;
           seen.add(key);
@@ -801,6 +832,22 @@
         return;
       }
 
+      input.value = '';
+
+      if (supabaseClient) {
+        const existing = await findExistingFamilyByName(newName);
+        if (existing && isUuid(existing.family_id)) {
+          cloudConfig.familyId = existing.family_id;
+          cloudConfig.familyName = existing.family_name;
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+          await refreshFamilyList();
+          closeFamilyModal();
+          await loadFromCloud(false);
+          showToast(`Terhubung ke "${existing.family_name}" yang sudah ada!`);
+          return;
+        }
+      }
+
       const newUuid = generateUuidV4();
       cloudConfig.familyId = newUuid;
       cloudConfig.familyName = newName;
@@ -808,7 +855,6 @@
 
       state = getDefaultData();
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      input.value = '';
 
       initHeaderSelectors();
       renderAll();
@@ -816,7 +862,7 @@
       if (supabaseClient) {
         const ok = await syncToCloud();
         if (ok) {
-          showToast(`Family "${newName}" dibuat dengan UUID baru!`);
+          showToast(`Family "${newName}" dibuat!`);
         }
       } else {
         updateCloudUI('local', `Family: ${newName}`);
@@ -847,7 +893,10 @@
     async function saveCloudConfig(e) {
       e.preventDefault();
       let fid = document.getElementById('cfgFamilyId').value.trim();
-      if (!isUuid(fid)) fid = generateUuidV4();
+      if (!isUuid(fid)) {
+        const existing = await findExistingFamilyByName(cloudConfig.familyName);
+        fid = (existing && existing.family_id) || generateUuidV4();
+      }
       cloudConfig = {
         ...cloudConfig,
         url: document.getElementById('cfgSupabaseUrl').value.trim(),
@@ -862,7 +911,10 @@
 
     async function forcePushToCloud() {
       let fid = document.getElementById('cfgFamilyId').value.trim();
-      if (!isUuid(fid)) fid = generateUuidV4();
+      if (!isUuid(fid)) {
+        const existing = await findExistingFamilyByName(cloudConfig.familyName);
+        fid = (existing && existing.family_id) || generateUuidV4();
+      }
       cloudConfig = {
         ...cloudConfig,
         url: document.getElementById('cfgSupabaseUrl').value.trim(),
@@ -887,6 +939,21 @@
       updateCloudUI('syncing', 'Menyinkronkan...');
       lucide.createIcons();
       try {
+        if (!isUuid(cloudConfig.familyId) && cloudConfig.familyName) {
+          const existing = await findExistingFamilyByName(cloudConfig.familyName);
+          if (existing && isUuid(existing.family_id)) {
+            cloudConfig.familyId = existing.family_id;
+            cloudConfig.familyName = existing.family_name;
+            localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+          }
+        }
+
+        if (!isUuid(cloudConfig.familyId)) {
+          updateCloudUI('connected', `Siap (${cloudConfig.familyName || 'Pilih Family'})`);
+          lucide.createIcons();
+          return;
+        }
+
         const { data, error } = await supabaseClient
           .from('famiplan_states')
           .select('family_id, family_name, payload')
@@ -929,10 +996,19 @@
 
     async function syncToCloud() {
       if (!supabaseClient) return false;
+      const cleanName = (cloudConfig.familyName || 'Kaata Family').trim();
+
       if (!isUuid(cloudConfig.familyId)) {
-        cloudConfig.familyId = generateUuidV4();
+        const existing = await findExistingFamilyByName(cleanName);
+        if (existing && isUuid(existing.family_id)) {
+          cloudConfig.familyId = existing.family_id;
+          cloudConfig.familyName = existing.family_name;
+        } else {
+          cloudConfig.familyId = generateUuidV4();
+        }
         localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
       }
+
       updateCloudUI('syncing', 'Menyimpan ke Cloud...');
       try {
         const { error } = await supabaseClient
@@ -940,7 +1016,7 @@
           .upsert(
             {
               family_id: cloudConfig.familyId,
-              family_name: cloudConfig.familyName || 'Kaata Family',
+              family_name: cleanName,
               payload: state,
               updated_at: new Date().toISOString()
             },
@@ -955,7 +1031,7 @@
           return false;
         }
 
-        updateCloudUI('synced', `Tersinkron (${cloudConfig.familyName || cloudConfig.familyId})`);
+        updateCloudUI('synced', `Tersinkron (${cleanName})`);
         lucide.createIcons();
         return true;
       } catch (err) {
