@@ -1,0 +1,22 @@
+name: Keep Supabase Alive
+
+on:
+  schedule:
+    - cron: '0 2 */3 * *' # Jalan setiap 3 hari jam 02:00 UTC (09:00 WIB)
+  workflow_dispatch: # Agar bisa dites manual kapan saja dari tab Actions
+
+permissions:
+  contents: read
+
+jobs:
+  ping-supabase:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ping famiplan_states endpoint
+        run: |
+          STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            "${{ secrets.SUPABASE_URL }}/rest/v1/famiplan_states?select=family_id&limit=1")
+          echo "HTTP Status: $STATUS"
+          test "$STATUS" -eq 200
