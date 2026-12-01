@@ -759,35 +759,51 @@
         const { data, error } = await supabaseClient
           .from('famiplan_states')
           .select('family_id, family_name, updated_at')
+          .not('family_name', 'is', null)
           .order('updated_at', { ascending: false });
 
         if (error) {
           console.error('Fetch family list error:', error.message);
-          sel.innerHTML = `<option value="${escapeHtml(cloudConfig.familyId)}">${escapeHtml(cloudConfig.familyName || cloudConfig.familyId)}</option>`;
+          sel.innerHTML = `<option value="">Gagal memuat Family Name</option>`;
           showToast('Gagal memuat daftar Family Name: ' + error.message);
           return;
         }
 
-        familyDirectory = (data || []).map(row => ({
-          family_id: row.family_id,
-          family_name: (row.family_name && String(row.family_name).trim()) || row.family_id
-        }));
+        const seen = new Set();
+        const cleaned = [];
 
-        if (!familyDirectory.some(item => item.family_id === cloudConfig.familyId)) {
-          familyDirectory.unshift({
-            family_id: cloudConfig.familyId,
-            family_name: cloudConfig.familyName || 'Kaata Family'
+        for (const row of (data || [])) {
+          const cleanName = row.family_name ? String(row.family_name).trim() : '';
+          if (!cleanName || !row.family_id) continue;
+          // Hindari duplikasi family_name yang sama
+          const key = cleanName.toLowerCase();
+          if (seen.has(key)) continue;
+          seen.add(key);
+          cleaned.push({
+            family_id: row.family_id,
+            family_name: cleanName
           });
         }
 
+        familyDirectory = cleaned;
+
+        if (familyDirectory.length === 0) {
+          sel.innerHTML = `<option value="">Belum ada Family Name tersimpan</option>`;
+          if (preview) preview.textContent = 'UUID: -';
+          return;
+        }
+
+        const activeExists = familyDirectory.some(item => item.family_id === cloudConfig.familyId);
+        const selectedId = activeExists ? cloudConfig.familyId : familyDirectory[0].family_id;
+
         sel.innerHTML = familyDirectory
-          .map(item => `<option value="${escapeHtml(item.family_id)}" ${item.family_id === cloudConfig.familyId ? 'selected' : ''}>${escapeHtml(item.family_name)}</option>`)
+          .map(item => `<option value="${escapeHtml(item.family_id)}" ${item.family_id === selectedId ? 'selected' : ''}>${escapeHtml(item.family_name)}</option>`)
           .join('');
 
         onFamilyDropdownChange(sel.value);
       } catch (err) {
         console.error('refreshFamilyList exception:', err);
-        sel.innerHTML = `<option value="${escapeHtml(cloudConfig.familyId)}">${escapeHtml(cloudConfig.familyName || cloudConfig.familyId)}</option>`;
+        sel.innerHTML = `<option value="">Gagal memuat Family Name</option>`;
       }
     }
 
