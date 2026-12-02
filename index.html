@@ -311,7 +311,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Monthly Meal Planner (30 Hari)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Dropdown <strong>Siang, Malam, Bekal</strong> dari Master Menu &amp; <strong>Defrost</strong> dari Component Database.</p>
+            <p class="text-xs sm:text-sm text-slate-500">Dropdown <strong>Menu 1, Menu 2, Menu 3, Snack</strong> dari Master Menu &amp; <strong>Defrost</strong> dari Component Database.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button onclick="autoFillAllDefrost()" class="px-3 py-2 rounded-xl bg-sky-50 text-sky-700 hover:bg-sky-100 border border-sky-200/70 text-xs font-bold inline-flex items-center gap-1.5 transition">
@@ -330,11 +330,12 @@
           <table class="w-full table-fixed border-collapse text-left">
             <thead>
               <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-                <th class="w-[15%] py-3.5 px-4">Hari / Tgl</th>
-                <th class="w-[21%] py-3.5 px-2.5 text-amber-700">Siang</th>
-                <th class="w-[21%] py-3.5 px-2.5 text-indigo-700">Malam</th>
-                <th class="w-[21%] py-3.5 px-2.5 text-emerald-700">Bekal</th>
-                <th class="w-[22%] py-3.5 px-4 text-sky-700">Defrost (Freezer)</th>
+                <th class="w-[14%] py-3.5 px-3">Hari / Tgl</th>
+                <th class="w-[17.5%] py-3.5 px-2 text-amber-700">Menu 1</th>
+                <th class="w-[17.5%] py-3.5 px-2 text-indigo-700">Menu 2</th>
+                <th class="w-[17.5%] py-3.5 px-2 text-emerald-700">Menu 3</th>
+                <th class="w-[17.5%] py-3.5 px-2 text-purple-700">Snack</th>
+                <th class="w-[16%] py-3.5 px-3 text-sky-700">Defrost</th>
               </tr>
             </thead>
             <tbody id="monthlyDesktopBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -350,15 +351,17 @@
     <!-- TAB 3: WEEKLY PLANNER (SENIN - MINGGU)                    -->
     <!-- ========================================================= -->
     <section id="tab-weekly" class="tab-section space-y-4">
-      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs">
+      <div class="bg-white rounded-2xl border border-slate-200/80 p-4 sm:p-5 shadow-xs space-y-3">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <h2 class="text-lg sm:text-xl font-extrabold text-slate-900">Weekly Planner (Senin – Minggu)</h2>
-            <p class="text-xs sm:text-sm text-slate-500">Template jadwal mingguan cepat dengan dropdown Siang, Malam, dan Bekal.</p>
+            <p id="weeklyWeekRangeHint" class="text-xs sm:text-sm text-slate-500">Pilih rentang Senin–Minggu otomatis sesuai kalender bulan aktif dan sinkron dengan planner 30 hari.</p>
           </div>
           <div class="flex flex-wrap items-center gap-2">
-            <button onclick="applyWeeklyToFirst7Days()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition">
-              <i data-lucide="copy-check" class="w-3.5 h-3.5"></i> Terapkan ke Hari 1–7 Bulanan
+            <select id="weeklyBlockSelect" onchange="changeWeeklyBlock(this.value)" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-bold text-slate-800 focus:outline-none focus:border-emerald-500 cursor-pointer">
+            </select>
+            <button type="button" onclick="applyWeeklyTemplateToSelectedBlock()" class="px-3.5 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-xs font-bold inline-flex items-center gap-1.5 shadow-xs transition">
+              <i data-lucide="copy-check" class="w-3.5 h-3.5"></i> Terapkan Template ke Pekan Ini
             </button>
           </div>
         </div>
@@ -369,10 +372,11 @@
         <table class="w-full table-fixed border-collapse text-left">
           <thead>
             <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-extrabold uppercase tracking-wider text-slate-500">
-              <th class="w-[18%] py-3.5 px-4">Hari</th>
-              <th class="w-[27%] py-3.5 px-3 text-amber-700">Siang</th>
-              <th class="w-[27%] py-3.5 px-3 text-indigo-700">Malam</th>
-              <th class="w-[28%] py-3.5 px-4 text-emerald-700">Bekal</th>
+              <th class="w-[16%] py-3.5 px-4">Hari</th>
+              <th class="w-[21%] py-3.5 px-2.5 text-amber-700">Menu 1</th>
+              <th class="w-[21%] py-3.5 px-2.5 text-indigo-700">Menu 2</th>
+              <th class="w-[21%] py-3.5 px-2.5 text-emerald-700">Menu 3</th>
+              <th class="w-[21%] py-3.5 px-3 text-purple-700">Snack</th>
             </tr>
           </thead>
           <tbody id="weeklyDesktopBody" class="divide-y divide-slate-100 text-xs"></tbody>
@@ -402,7 +406,7 @@
             <option value="Kuah &amp; Hangat">Kuah &amp; Hangat</option>
             <option value="Mie &amp; Pasta">Mie &amp; Pasta</option>
             <option value="Lauk Utama">Lauk Utama</option>
-            <option value="Praktis &amp; Bekal">Praktis &amp; Bekal</option>
+            <option value="Pelengkap">Pelengkap</option>
           </select>
           <input id="newMenuNote" type="text" placeholder="Catatan singkat / pelengkap..." class="sm:col-span-2 bg-white border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-emerald-500" />
           <button type="submit" class="sm:col-span-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm py-2 px-4 rounded-xl transition flex items-center justify-center gap-1.5">
@@ -547,15 +551,35 @@
       </div>
 
       <div class="space-y-2">
-        <div class="flex items-center justify-between">
+        <div class="flex items-center justify-between gap-2">
           <label for="familyNameSelect" class="block text-[11px] font-bold text-slate-700">Droplist Family Name</label>
-          <button type="button" onclick="refreshFamilyList()" class="text-[11px] font-bold text-sky-600 hover:underline inline-flex items-center gap-1">
-            <i data-lucide="refresh-cw" class="w-3 h-3"></i> Muat Ulang Daftar
-          </button>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="openRenameSelectedFamily()" class="text-[11px] font-bold text-amber-600 hover:underline inline-flex items-center gap-1">
+              <i data-lucide="pencil" class="w-3 h-3"></i> Edit
+            </button>
+            <button type="button" onclick="confirmDeleteSelectedFamily()" class="text-[11px] font-bold text-rose-600 hover:underline inline-flex items-center gap-1">
+              <i data-lucide="trash-2" class="w-3 h-3"></i> Hapus
+            </button>
+            <button type="button" onclick="refreshFamilyList()" class="text-[11px] font-bold text-sky-600 hover:underline inline-flex items-center gap-1">
+              <i data-lucide="refresh-cw" class="w-3 h-3"></i> Muat Ulang
+            </button>
+          </div>
         </div>
-        <select id="familyNameSelect" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
+        <select id="familyNameSelect" onchange="handleFamilySelectChange(this.value)" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-semibold text-slate-800 focus:outline-none focus:border-emerald-500">
           <option value="">Memuat daftar family...</option>
         </select>
+        <div id="editFamilyInlineBox" class="hidden pt-2 space-y-2 bg-amber-50/60 border border-amber-200/80 rounded-xl p-2.5">
+          <label for="editFamilyNameInput" class="block text-[11px] font-bold text-amber-900">Ubah Nama Family Terpilih</label>
+          <div class="flex gap-2">
+            <input id="editFamilyNameInput" type="text" placeholder="Nama family baru..." class="flex-1 min-w-0 bg-white border border-amber-200 rounded-xl px-3 py-1.5 text-xs sm:text-sm focus:outline-none focus:border-amber-500" />
+            <button type="button" onclick="saveRenamedFamily()" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold shrink-0 transition">
+              Simpan
+            </button>
+            <button type="button" onclick="closeRenameFamilyInline()" class="px-2.5 py-1.5 rounded-xl bg-white border border-slate-200 text-slate-600 text-xs font-bold shrink-0 transition">
+              Batal
+            </button>
+          </div>
+        </div>
       </div>
 
       <!-- Tambah Family Name Baru -->
@@ -577,6 +601,104 @@
         <button type="button" onclick="closeFamilyModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Tutup</button>
         <button type="button" onclick="applySelectedFamily()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Pakai Family</button>
       </div>
+    </div>
+  </div>
+
+  <!-- EDIT MASTER MENU MODAL -->
+  <div id="editMenuModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+            <i data-lucide="pencil" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Edit Menu</h3>
+            <p class="text-xs text-slate-500">Perbarui nama, kategori, atau catatan menu</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeEditMenuModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditedMenu(event)" class="space-y-3">
+        <input id="editMenuId" type="hidden" />
+        <div>
+          <label for="editMenuName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Menu</label>
+          <input id="editMenuName" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+        <div>
+          <label for="editMenuCategory" class="block text-[11px] font-bold text-slate-700 mb-1">Kategori</label>
+          <select id="editMenuCategory" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-emerald-500">
+            <option value="Kuah &amp; Hangat">Kuah &amp; Hangat</option>
+            <option value="Mie &amp; Pasta">Mie &amp; Pasta</option>
+            <option value="Lauk Utama">Lauk Utama</option>
+            <option value="Pelengkap">Pelengkap</option>
+          </select>
+        </div>
+        <div>
+          <label for="editMenuNote" class="block text-[11px] font-bold text-slate-700 mb-1">Catatan Singkat</label>
+          <input id="editMenuNote" type="text" placeholder="Catatan singkat / pelengkap..." class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditMenuModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EDIT COMPONENT MODAL -->
+  <div id="editCompModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full p-5 shadow-xl border border-slate-200 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <i data-lucide="pencil" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h3 class="font-extrabold text-slate-900 text-base">Edit Komponen</h3>
+            <p class="text-xs text-slate-500">Perbarui nama, kemasan, stok, atau relasi menu</p>
+          </div>
+        </div>
+        <button type="button" onclick="closeEditCompModal()" class="text-slate-400 hover:text-slate-600 p-1">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <form onsubmit="saveEditedComponent(event)" class="space-y-3">
+        <input id="editCompId" type="hidden" />
+        <div>
+          <label for="editCompName" class="block text-[11px] font-bold text-slate-700 mb-1">Nama Komponen</label>
+          <input id="editCompName" type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sky-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="editCompStatus" class="block text-[11px] font-bold text-slate-700 mb-1">Status Stok</label>
+            <select id="editCompStatus" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sky-500">
+              <option value="Tersedia">Tersedia</option>
+              <option value="Menipis">Menipis</option>
+              <option value="Habis">Habis</option>
+            </select>
+          </div>
+          <div>
+            <label for="editCompStorage" class="block text-[11px] font-bold text-slate-700 mb-1">Kemasan / Catatan</label>
+            <input id="editCompStorage" type="text" placeholder="Contoh: 1 Thinwall" class="w-full bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs sm:text-sm focus:outline-none focus:border-sky-500" />
+          </div>
+        </div>
+
+        <div>
+          <p class="text-[11px] font-bold text-slate-700 mb-1.5">Digunakan untuk Menu:</p>
+          <div id="editCompMenuCheckboxes" class="flex flex-wrap gap-2 max-h-36 overflow-y-auto p-1"></div>
+        </div>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" onclick="closeEditCompModal()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-700 text-white text-xs font-bold transition">Simpan Perubahan</button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -874,6 +996,145 @@
       closeFamilyModal();
     }
 
+    function handleFamilySelectChange() {
+      const box = document.getElementById('editFamilyInlineBox');
+      if (box && !box.classList.contains('hidden')) {
+        openRenameSelectedFamily();
+      }
+    }
+
+    function openRenameSelectedFamily() {
+      const sel = document.getElementById('familyNameSelect');
+      const chosenId = (sel.value || '').trim();
+      if (!chosenId) {
+        showToast('Pilih Family Name terlebih dahulu');
+        return;
+      }
+      const found = familyDirectory.find(f => f.family_id === chosenId);
+      const box = document.getElementById('editFamilyInlineBox');
+      const input = document.getElementById('editFamilyNameInput');
+      input.value = found ? found.family_name : '';
+      box.classList.remove('hidden');
+      input.focus();
+    }
+
+    function closeRenameFamilyInline() {
+      const box = document.getElementById('editFamilyInlineBox');
+      if (box) box.classList.add('hidden');
+    }
+
+    async function saveRenamedFamily() {
+      const sel = document.getElementById('familyNameSelect');
+      const chosenId = (sel.value || '').trim();
+      const input = document.getElementById('editFamilyNameInput');
+      const updatedName = (input.value || '').trim();
+
+      if (!chosenId) {
+        showToast('Pilih Family Name terlebih dahulu');
+        return;
+      }
+      if (!updatedName) {
+        showToast('Nama family tidak boleh kosong');
+        input.focus();
+        return;
+      }
+
+      if (supabaseClient) {
+        updateCloudUI('syncing', 'Mengubah nama family...');
+        lucide.createIcons();
+        const { error } = await supabaseClient
+          .from('famiplan_states')
+          .update({
+            family_name: updatedName,
+            updated_at: new Date().toISOString()
+          })
+          .eq('family_id', chosenId);
+
+        if (error) {
+          console.error('Rename family error:', error.message);
+          updateCloudUI('error', 'Gagal Edit Family');
+          lucide.createIcons();
+          showToast('Gagal mengubah Family Name: ' + error.message);
+          return;
+        }
+      }
+
+      if (cloudConfig.familyId === chosenId) {
+        cloudConfig.familyName = updatedName;
+        localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+        updateCloudUI('synced', `Tersinkron (${updatedName})`);
+      }
+
+      closeRenameFamilyInline();
+      await refreshFamilyList();
+      renderDashboard();
+      lucide.createIcons();
+      showToast(`Family Name diubah menjadi "${updatedName}"`);
+    }
+
+    function confirmDeleteSelectedFamily() {
+      const sel = document.getElementById('familyNameSelect');
+      const chosenId = (sel.value || '').trim();
+      if (!chosenId) {
+        showToast('Pilih Family Name terlebih dahulu');
+        return;
+      }
+      const found = familyDirectory.find(f => f.family_id === chosenId);
+      const targetName = found ? found.family_name : chosenId;
+
+      openConfirmModal(
+        `Hapus "${targetName}"?`,
+        'Data jadwal & catatan untuk Family Name ini akan dihapus dari Supabase Cloud.',
+        async () => {
+          await deleteFamilyById(chosenId, targetName);
+        }
+      );
+    }
+
+    async function deleteFamilyById(familyId, targetName) {
+      if (supabaseClient) {
+        updateCloudUI('syncing', 'Menghapus family...');
+        lucide.createIcons();
+        const { error } = await supabaseClient
+          .from('famiplan_states')
+          .delete()
+          .eq('family_id', familyId);
+
+        if (error) {
+          console.error('Delete family error:', error.message);
+          updateCloudUI('error', 'Gagal Hapus Family');
+          lucide.createIcons();
+          showToast('Gagal menghapus Family Name: ' + error.message);
+          return;
+        }
+      }
+
+      closeRenameFamilyInline();
+      await refreshFamilyList();
+
+      if (cloudConfig.familyId === familyId) {
+        if (familyDirectory.length > 0) {
+          const nextFam = familyDirectory[0];
+          cloudConfig.familyId = nextFam.family_id;
+          cloudConfig.familyName = nextFam.family_name;
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+          await loadFromCloud(false);
+        } else {
+          cloudConfig.familyId = '';
+          cloudConfig.familyName = '';
+          localStorage.setItem(CLOUD_CFG_KEY, JSON.stringify(cloudConfig));
+          state = getDefaultData();
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          initHeaderSelectors();
+          renderAll();
+          updateCloudUI('connected', 'Pilih Family Name');
+          lucide.createIcons();
+        }
+      }
+
+      showToast(`Family "${targetName}" dihapus`);
+    }
+
     async function applySelectedFamily() {
       const sel = document.getElementById('familyNameSelect');
       const chosenId = (sel.value || '').trim();
@@ -1044,16 +1305,16 @@
 
     function getDefaultData() {
       const monthly = {};
-      monthly[1] = { siang: 'Soto Ayam', malam: 'Bakso Kuah', bekal: 'Kimbab', defrost: 'Ayam Suwir, Kaldu Ayam' };
-      monthly[2] = { siang: 'Mie Ayam', malam: 'Semur Ayam', bekal: 'Kimbab', defrost: 'Ayam Suwir, Kuah Semur' };
-      monthly[3] = { siang: 'Semur Ayam', malam: 'Soto Ayam', bekal: 'Mie Ayam', defrost: 'Kaldu Ayam' };
-      monthly[4] = { siang: 'Bakso Kuah', malam: 'Kimbab', bekal: 'Semur Ayam', defrost: 'Bakso, Isian Kimbab' };
-      monthly[5] = { siang: 'Kimbab', malam: 'Mie Ayam', bekal: 'Bakso Kuah', defrost: 'Ayam Suwir' };
-      monthly[6] = { siang: 'Soto Ayam', malam: 'Semur Ayam', bekal: '', defrost: 'Kuah Semur' };
-      monthly[7] = { siang: 'Bakso Kuah', malam: 'Mie Ayam', bekal: '', defrost: 'Bakso' };
+      monthly[1] = { siang: 'Soto Ayam', malam: 'Bakso Kuah', bekal: 'Kimbab', snack: '', defrost: 'Ayam Suwir, Kaldu Ayam' };
+      monthly[2] = { siang: 'Mie Ayam', malam: 'Semur Ayam', bekal: 'Kimbab', snack: '', defrost: 'Ayam Suwir, Kuah Semur' };
+      monthly[3] = { siang: 'Semur Ayam', malam: 'Soto Ayam', bekal: 'Mie Ayam', snack: '', defrost: 'Kaldu Ayam' };
+      monthly[4] = { siang: 'Bakso Kuah', malam: 'Kimbab', bekal: 'Semur Ayam', snack: '', defrost: 'Bakso, Isian Kimbab' };
+      monthly[5] = { siang: 'Kimbab', malam: 'Mie Ayam', bekal: 'Bakso Kuah', snack: '', defrost: 'Ayam Suwir' };
+      monthly[6] = { siang: 'Soto Ayam', malam: 'Semur Ayam', bekal: '', snack: '', defrost: 'Kuah Semur' };
+      monthly[7] = { siang: 'Bakso Kuah', malam: 'Mie Ayam', bekal: '', snack: '', defrost: 'Bakso' };
 
       for (let d = 8; d <= 30; d++) {
-        monthly[d] = { siang: '', malam: '', bekal: '', defrost: '' };
+        monthly[d] = { siang: '', malam: '', bekal: '', snack: '', defrost: '' };
       }
 
       return {
@@ -1065,7 +1326,7 @@
           { id: 'm2', name: 'Bakso Kuah', category: 'Kuah & Hangat', note: 'Tambahkan sawi hijau, bihun & bawang goreng' },
           { id: 'm3', name: 'Mie Ayam', category: 'Mie & Pasta', note: 'Pakai minyak bawang & sawi rebus' },
           { id: 'm4', name: 'Semur Ayam', category: 'Lauk Utama', note: 'Cocok dengan nasi hangat & kentang potong' },
-          { id: 'm5', name: 'Kimbab', category: 'Praktis & Bekal', note: 'Praktis untuk bekal sekolah & kantor' }
+          { id: 'm5', name: 'Kimbab', category: 'Pelengkap', note: 'Praktis untuk bekal sekolah & kantor' }
         ],
         components: [
           { id: 'c1', name: 'Ayam Suwir', menus: ['Soto Ayam', 'Mie Ayam', 'Kimbab'], status: 'Tersedia', storage: '3 pack @250gr (Freezer Rak 1)' },
@@ -1076,13 +1337,13 @@
         ],
         monthlyPlan: monthly,
         weeklyPlan: {
-          'Senin': { siang: 'Soto Ayam', malam: 'Semur Ayam', bekal: 'Kimbab' },
-          'Selasa': { siang: 'Mie Ayam', malam: 'Bakso Kuah', bekal: 'Semur Ayam' },
-          'Rabu': { siang: 'Semur Ayam', malam: 'Soto Ayam', bekal: 'Kimbab' },
-          'Kamis': { siang: 'Bakso Kuah', malam: 'Mie Ayam', bekal: 'Kimbab' },
-          'Jumat': { siang: 'Kimbab', malam: 'Soto Ayam', bekal: 'Mie Ayam' },
-          'Sabtu': { siang: 'Mie Ayam', malam: 'Bakso Kuah', bekal: '' },
-          'Minggu': { siang: 'Soto Ayam', malam: 'Semur Ayam', bekal: '' }
+          'Senin': { siang: 'Soto Ayam', malam: 'Semur Ayam', bekal: 'Kimbab', snack: '' },
+          'Selasa': { siang: 'Mie Ayam', malam: 'Bakso Kuah', bekal: 'Semur Ayam', snack: '' },
+          'Rabu': { siang: 'Semur Ayam', malam: 'Soto Ayam', bekal: 'Kimbab', snack: '' },
+          'Kamis': { siang: 'Bakso Kuah', malam: 'Mie Ayam', bekal: 'Kimbab', snack: '' },
+          'Jumat': { siang: 'Kimbab', malam: 'Soto Ayam', bekal: 'Mie Ayam', snack: '' },
+          'Sabtu': { siang: 'Mie Ayam', malam: 'Bakso Kuah', bekal: '', snack: '' },
+          'Minggu': { siang: 'Soto Ayam', malam: 'Semur Ayam', bekal: '', snack: '' }
         },
         defrostChecked: {},
         shoppingList: [
@@ -1210,7 +1471,7 @@
 
     function getSuggestedComponentsForDay(dayNum) {
       const plan = state.monthlyPlan[dayNum] || {};
-      const selectedMenus = [plan.siang, plan.malam, plan.bekal].filter(Boolean);
+      const selectedMenus = [plan.siang, plan.malam, plan.bekal, plan.snack].filter(Boolean);
       const comps = new Set();
       selectedMenus.forEach(menuName => {
         state.components.forEach(c => {
@@ -1229,7 +1490,7 @@
       let filledDays = 0;
       for (let d = 1; d <= 30; d++) {
         const p = state.monthlyPlan[d];
-        if (p && (p.siang || p.malam || p.bekal)) filledDays++;
+        if (p && (p.siang || p.malam || p.bekal || p.snack)) filledDays++;
       }
       const pct = Math.round((filledDays / 30) * 100);
       document.getElementById('dashProgressText').textContent = `${filledDays} / 30 Hari (${pct}%)`;
@@ -1250,19 +1511,23 @@
       const curInfo = getDayInfo(curDay);
       document.getElementById('dashTodayDateLabel').textContent = `${curInfo.fullDay}, ${curDay} ${monthName}`;
 
-      const todayPlan = state.monthlyPlan[curDay] || { siang: '', malam: '', bekal: '' };
+      const todayPlan = state.monthlyPlan[curDay] || { siang: '', malam: '', bekal: '', snack: '' };
       document.getElementById('dashTodayMeals').innerHTML = `
         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-amber-50/70 border border-amber-200/60">
-          <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold tracking-wider uppercase">SIANG</span>
+          <span class="px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 text-[10px] font-extrabold tracking-wider uppercase">MENU 1</span>
           <span class="text-xs sm:text-sm font-bold text-slate-800">${todayPlan.siang ? escapeHtml(todayPlan.siang) : '<span class="text-slate-400 font-normal">Belum dipilih</span>'}</span>
         </div>
         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-indigo-50/70 border border-indigo-200/60">
-          <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold tracking-wider uppercase">MALAM</span>
+          <span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold tracking-wider uppercase">MENU 2</span>
           <span class="text-xs sm:text-sm font-bold text-slate-800">${todayPlan.malam ? escapeHtml(todayPlan.malam) : '<span class="text-slate-400 font-normal">Belum dipilih</span>'}</span>
         </div>
         <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200/60">
-          <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tracking-wider uppercase">BEKAL</span>
-          <span class="text-xs sm:text-sm font-bold text-slate-800">${todayPlan.bekal ? escapeHtml(todayPlan.bekal) : '<span class="text-slate-400 font-normal">Tidak ada bekal</span>'}</span>
+          <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-[10px] font-extrabold tracking-wider uppercase">MENU 3</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">${todayPlan.bekal ? escapeHtml(todayPlan.bekal) : '<span class="text-slate-400 font-normal">Belum dipilih</span>'}</span>
+        </div>
+        <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-purple-50/70 border border-purple-200/60">
+          <span class="px-2 py-0.5 rounded-md bg-purple-100 text-purple-800 text-[10px] font-extrabold tracking-wider uppercase">SNACK</span>
+          <span class="text-xs sm:text-sm font-bold text-slate-800">${todayPlan.snack ? escapeHtml(todayPlan.snack) : '<span class="text-slate-400 font-normal">Belum dipilih</span>'}</span>
         </div>
       `;
 
@@ -1510,12 +1775,12 @@
 
       for (let d = 1; d <= 30; d++) {
         const info = getDayInfo(d);
-        const row = state.monthlyPlan[d] || { siang: '', malam: '', bekal: '', defrost: '' };
+        const row = state.monthlyPlan[d] || { siang: '', malam: '', bekal: '', snack: '', defrost: '' };
         const isToday = d === state.selectedDay;
 
         desktopHtml += `
           <tr class="${isToday ? 'bg-emerald-50/40' : info.isWeekend ? 'bg-amber-50/25' : 'hover:bg-slate-50/80'} transition">
-            <td class="py-2.5 px-4 font-bold text-slate-800">
+            <td class="py-2.5 px-3 font-bold text-slate-800">
               <div class="flex items-center gap-1.5">
                 <span class="w-6 h-6 rounded-lg ${isToday ? 'bg-emerald-600 text-white' : info.isWeekend ? 'bg-amber-100 text-amber-800' : 'bg-slate-100 text-slate-700'} inline-flex items-center justify-center text-[11px] font-extrabold">${d}</span>
                 <div>
@@ -1524,23 +1789,28 @@
                 </div>
               </div>
             </td>
-            <td class="py-2 px-2">
-              <select onchange="updateMonthlyCell(${d}, 'siang', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500">
-                ${buildMenuOptions(row.siang, '— Siang —')}
+            <td class="py-2 px-1.5">
+              <select onchange="updateMonthlyCell(${d}, 'siang', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-amber-500">
+                ${buildMenuOptions(row.siang, '— Menu 1 —')}
               </select>
             </td>
-            <td class="py-2 px-2">
-              <select onchange="updateMonthlyCell(${d}, 'malam', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
-                ${buildMenuOptions(row.malam, '— Malam —')}
+            <td class="py-2 px-1.5">
+              <select onchange="updateMonthlyCell(${d}, 'malam', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-indigo-500">
+                ${buildMenuOptions(row.malam, '— Menu 2 —')}
               </select>
             </td>
-            <td class="py-2 px-2">
-              <select onchange="updateMonthlyCell(${d}, 'bekal', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
-                ${buildMenuOptions(row.bekal, '— Bekal —')}
+            <td class="py-2 px-1.5">
+              <select onchange="updateMonthlyCell(${d}, 'bekal', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-emerald-500">
+                ${buildMenuOptions(row.bekal, '— Menu 3 —')}
               </select>
             </td>
-            <td class="py-2 px-4">
-              <select onchange="updateMonthlyCell(${d}, 'defrost', this.value)" class="w-full bg-sky-50/60 border border-sky-200/80 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-sky-900 focus:outline-none focus:border-sky-500">
+            <td class="py-2 px-1.5">
+              <select onchange="updateMonthlyCell(${d}, 'snack', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-1.5 text-xs font-medium text-slate-800 focus:outline-none focus:border-purple-500">
+                ${buildMenuOptions(row.snack, '— Snack —')}
+              </select>
+            </td>
+            <td class="py-2 px-3">
+              <select onchange="updateMonthlyCell(${d}, 'defrost', this.value)" class="w-full bg-sky-50/60 border border-sky-200/80 rounded-xl px-2 py-1.5 text-xs font-semibold text-sky-900 focus:outline-none focus:border-sky-500">
                 ${buildDefrostOptions(d, row.defrost)}
               </select>
             </td>
@@ -1561,23 +1831,30 @@
 
             <div class="grid grid-cols-1 gap-2">
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-center">Siang</span>
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-center">Menu 1</span>
                 <select onchange="updateMonthlyCell(${d}, 'siang', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.siang, '— Pilih Siang —')}
+                  ${buildMenuOptions(row.siang, '— Pilih Menu 1 —')}
                 </select>
               </div>
 
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-center">Malam</span>
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-center">Menu 2</span>
                 <select onchange="updateMonthlyCell(${d}, 'malam', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.malam, '— Pilih Malam —')}
+                  ${buildMenuOptions(row.malam, '— Pilih Menu 2 —')}
                 </select>
               </div>
 
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-center">Bekal</span>
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-center">Menu 3</span>
                 <select onchange="updateMonthlyCell(${d}, 'bekal', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.bekal, '— Pilih Bekal —')}
+                  ${buildMenuOptions(row.bekal, '— Pilih Menu 3 —')}
+                </select>
+              </div>
+
+              <div class="flex items-center gap-2">
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-purple-50 text-purple-700 text-center">Snack</span>
+                <select onchange="updateMonthlyCell(${d}, 'snack', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                  ${buildMenuOptions(row.snack, '— Pilih Snack —')}
                 </select>
               </div>
 
@@ -1598,9 +1875,17 @@
 
     function updateMonthlyCell(day, field, value) {
       if (!state.monthlyPlan[day]) {
-        state.monthlyPlan[day] = { siang: '', malam: '', bekal: '', defrost: '' };
+        state.monthlyPlan[day] = { siang: '', malam: '', bekal: '', snack: '', defrost: '' };
       }
       state.monthlyPlan[day][field] = value;
+
+      if (field !== 'defrost') {
+        const dayInfo = getDayInfo(day);
+        if (!state.weeklyPlan[dayInfo.fullDay]) {
+          state.weeklyPlan[dayInfo.fullDay] = { siang: '', malam: '', bekal: '', snack: '' };
+        }
+        state.weeklyPlan[dayInfo.fullDay][field] = value;
+      }
 
       if (field !== 'defrost' && !state.monthlyPlan[day].defrost) {
         const sug = getSuggestedComponentsForDay(day);
@@ -1634,10 +1919,10 @@
     function clearMonthlyPlan() {
       openConfirmModal(
         'Kosongkan Jadwal 30 Hari?',
-        'Seluruh pilihan menu siang, malam, bekal, dan defrost bulan ini akan dihapus.',
+        'Seluruh pilihan Menu 1, Menu 2, Menu 3, Snack, dan defrost bulan ini akan dihapus.',
         () => {
           for (let d = 1; d <= 30; d++) {
-            state.monthlyPlan[d] = { siang: '', malam: '', bekal: '', defrost: '' };
+            state.monthlyPlan[d] = { siang: '', malam: '', bekal: '', snack: '', defrost: '' };
           }
           saveState();
           renderMonthlyPlanner();
@@ -1648,35 +1933,177 @@
       );
     }
 
+    let selectedWeeklyStartDay = null;
+
+    function getMondaySundayBlocksForMonth() {
+      // Build calendar dates starting from the Monday on or before the 1st of the active month
+      // through the end of the 30-day planner cycle, grouped into 7-day Senin-Minggu blocks.
+      const firstOfMonth = new Date(state.year, state.month, 1);
+      const jsDay = firstOfMonth.getDay(); // 0=Sun, 1=Mon, ..., 6=Sat
+      const diffToMonday = jsDay === 0 ? -6 : 1 - jsDay;
+      const startCursor = new Date(state.year, state.month, 1 + diffToMonday);
+
+      // End date covers at least day 30 of the active month through its Sunday
+      const endTarget = new Date(state.year, state.month, 30);
+      const endJsDay = endTarget.getDay();
+      const diffToSunday = endJsDay === 0 ? 0 : 7 - endJsDay;
+      const endCursor = new Date(state.year, state.month, 30 + diffToSunday);
+
+      const blocks = [];
+      let cur = new Date(startCursor.getFullYear(), startCursor.getMonth(), startCursor.getDate());
+      let weekIdx = 1;
+
+      while (cur <= endCursor) {
+        const days = [];
+        for (let i = 0; i < 7; i++) {
+          const dt = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + i);
+          const inActiveMonth = (dt.getMonth() === state.month && dt.getFullYear() === state.year);
+          const monthDay = dt.getDate();
+          const plannerDay = (inActiveMonth && monthDay >= 1 && monthDay <= 30) ? monthDay : null;
+          days.push({
+            dateObj: dt,
+            dayName: WEEK_ORDER[i],
+            monthDay,
+            monthName: MONTHS_ID[dt.getMonth()],
+            inActiveMonth,
+            plannerDay,
+            isWeekend: i === 5 || i === 6
+          });
+        }
+
+        const firstDay = days[0];
+        const lastDay = days[6];
+        const label = `Pekan ${weekIdx}: Sen ${firstDay.monthDay} ${firstDay.monthName.slice(0, 3)} – Min ${lastDay.monthDay} ${lastDay.monthName.slice(0, 3)}`;
+        const key = `${firstDay.dateObj.getFullYear()}-${firstDay.dateObj.getMonth()}-${firstDay.dateObj.getDate()}`;
+
+        blocks.push({
+          key,
+          weekIdx,
+          label,
+          days,
+          firstPlannerDay: days.find(x => x.plannerDay !== null)?.plannerDay || null
+        });
+
+        cur = new Date(cur.getFullYear(), cur.getMonth(), cur.getDate() + 7);
+        weekIdx++;
+      }
+
+      return blocks;
+    }
+
+    function getActiveWeeklyBlock(blocks) {
+      if (!blocks || blocks.length === 0) return null;
+      if (selectedWeeklyStartDay) {
+        const match = blocks.find(b => b.key === selectedWeeklyStartDay);
+        if (match) return match;
+      }
+      // Default to block containing state.selectedDay in active month
+      const targetDay = state.selectedDay || 1;
+      const found = blocks.find(b => b.days.some(d => d.plannerDay === targetDay));
+      if (found) {
+        selectedWeeklyStartDay = found.key;
+        return found;
+      }
+      selectedWeeklyStartDay = blocks[0].key;
+      return blocks[0];
+    }
+
+    function changeWeeklyBlock(blockKey) {
+      selectedWeeklyStartDay = blockKey;
+      const blocks = getMondaySundayBlocksForMonth();
+      const activeBlock = getActiveWeeklyBlock(blocks);
+      if (activeBlock && activeBlock.firstPlannerDay) {
+        state.selectedDay = activeBlock.firstPlannerDay;
+        saveState();
+      }
+      renderWeeklyPlanner();
+      renderDashboard();
+      lucide.createIcons();
+    }
+
+    function getDayPlanFromMonthlyOrFallback(dayItem) {
+      if (dayItem.plannerDay) {
+        const p = state.monthlyPlan[dayItem.plannerDay] || { siang: '', malam: '', bekal: '', snack: '', defrost: '' };
+        return {
+          siang: p.siang || '',
+          malam: p.malam || '',
+          bekal: p.bekal || '',
+          snack: p.snack || ''
+        };
+      }
+      const tpl = state.weeklyPlan[dayItem.dayName] || { siang: '', malam: '', bekal: '', snack: '' };
+      return {
+        siang: tpl.siang || '',
+        malam: tpl.malam || '',
+        bekal: tpl.bekal || '',
+        snack: tpl.snack || ''
+      };
+    }
+
     function renderWeeklyPlanner() {
       const desktopBody = document.getElementById('weeklyDesktopBody');
       const mobileCards = document.getElementById('weeklyMobileCards');
+      const blockSelect = document.getElementById('weeklyBlockSelect');
+      const hintEl = document.getElementById('weeklyWeekRangeHint');
+
+      const blocks = getMondaySundayBlocksForMonth();
+      const activeBlock = getActiveWeeklyBlock(blocks);
+
+      if (blockSelect) {
+        blockSelect.innerHTML = blocks
+          .map(b => `<option value="${escapeHtml(b.key)}" ${activeBlock && b.key === activeBlock.key ? 'selected' : ''}>${escapeHtml(b.label)}</option>`)
+          .join('');
+      }
+
+      if (hintEl && activeBlock) {
+        hintEl.textContent = `${activeBlock.label} • Perubahan langsung sinkron dengan planner 30 hari (${MONTHS_ID[state.month]} ${state.year}).`;
+      }
 
       let desktopHtml = '';
       let mobileHtml = '';
 
-      WEEK_ORDER.forEach(dayName => {
-        const row = state.weeklyPlan[dayName] || { siang: '', malam: '', bekal: '' };
-        const isWeekend = dayName === 'Sabtu' || dayName === 'Minggu';
+      const daysToRender = activeBlock ? activeBlock.days : WEEK_ORDER.map(d => ({
+        dayName: d, monthDay: '', monthName: '', inActiveMonth: true, plannerDay: null,
+        isWeekend: d === 'Sabtu' || d === 'Minggu'
+      }));
+
+      daysToRender.forEach(dayItem => {
+        const row = getDayPlanFromMonthlyOrFallback(dayItem);
+        const dayName = dayItem.dayName;
+        const isWeekend = dayItem.isWeekend;
+        const pDay = dayItem.plannerDay;
+        const dateBadge = pDay
+          ? `Tgl ${pDay} ${MONTHS_ID[state.month].slice(0, 3)}`
+          : (dayItem.monthDay ? `${dayItem.monthDay} ${dayItem.monthName.slice(0, 3)}` : '');
+
+        const onChangeAttr = (field) => pDay
+          ? `updateSyncedWeeklyCell(${pDay}, '${dayName}', '${field}', this.value)`
+          : `updateWeeklyCell('${dayName}', '${field}', this.value)`;
 
         desktopHtml += `
           <tr class="${isWeekend ? 'bg-amber-50/30' : 'hover:bg-slate-50/80'}">
             <td class="py-3 px-4 font-extrabold text-xs ${isWeekend ? 'text-amber-700' : 'text-slate-800'}">
-              ${dayName}
+              <div>${dayName}</div>
+              ${dateBadge ? `<div class="text-[10px] font-semibold ${pDay ? 'text-emerald-700' : 'text-slate-400'} mt-0.5">${escapeHtml(dateBadge)}</div>` : ''}
             </td>
-            <td class="py-2.5 px-3">
-              <select onchange="updateWeeklyCell('${dayName}', 'siang', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-800">
-                ${buildMenuOptions(row.siang, '— Pilih Siang —')}
+            <td class="py-2.5 px-2">
+              <select onchange="${onChangeAttr('siang')}" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-medium text-slate-800">
+                ${buildMenuOptions(row.siang, '— Pilih Menu 1 —')}
               </select>
             </td>
-            <td class="py-2.5 px-3">
-              <select onchange="updateWeeklyCell('${dayName}', 'malam', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-800">
-                ${buildMenuOptions(row.malam, '— Pilih Malam —')}
+            <td class="py-2.5 px-2">
+              <select onchange="${onChangeAttr('malam')}" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-medium text-slate-800">
+                ${buildMenuOptions(row.malam, '— Pilih Menu 2 —')}
               </select>
             </td>
-            <td class="py-2.5 px-4">
-              <select onchange="updateWeeklyCell('${dayName}', 'bekal', this.value)" class="w-full bg-white border border-slate-200 rounded-xl px-2.5 py-2 text-xs font-medium text-slate-800">
-                ${buildMenuOptions(row.bekal, '— Pilih Bekal —')}
+            <td class="py-2.5 px-2">
+              <select onchange="${onChangeAttr('bekal')}" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-medium text-slate-800">
+                ${buildMenuOptions(row.bekal, '— Pilih Menu 3 —')}
+              </select>
+            </td>
+            <td class="py-2.5 px-2.5">
+              <select onchange="${onChangeAttr('snack')}" class="w-full bg-white border border-slate-200 rounded-xl px-2 py-2 text-xs font-medium text-slate-800">
+                ${buildMenuOptions(row.snack, '— Pilih Snack —')}
               </select>
             </td>
           </tr>
@@ -1685,26 +2112,35 @@
         mobileHtml += `
           <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 shadow-xs space-y-2.5">
             <div class="flex items-center justify-between pb-1.5 border-b border-slate-100">
-              <span class="text-xs font-extrabold ${isWeekend ? 'text-amber-700' : 'text-slate-800'}">${dayName}</span>
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-extrabold ${isWeekend ? 'text-amber-700' : 'text-slate-800'}">${dayName}</span>
+                ${dateBadge ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-md ${pDay ? 'bg-emerald-50 text-emerald-700' : 'bg-slate-100 text-slate-500'}">${escapeHtml(dateBadge)}</span>` : ''}
+              </div>
               ${isWeekend ? '<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700">Akhir Pekan</span>' : ''}
             </div>
             <div class="space-y-2">
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-center">Siang</span>
-                <select onchange="updateWeeklyCell('${dayName}', 'siang', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.siang, '— Pilih Siang —')}
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-amber-50 text-amber-700 text-center">Menu 1</span>
+                <select onchange="${onChangeAttr('siang')}" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                  ${buildMenuOptions(row.siang, '— Pilih Menu 1 —')}
                 </select>
               </div>
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-center">Malam</span>
-                <select onchange="updateWeeklyCell('${dayName}', 'malam', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.malam, '— Pilih Malam —')}
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-center">Menu 2</span>
+                <select onchange="${onChangeAttr('malam')}" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                  ${buildMenuOptions(row.malam, '— Pilih Menu 2 —')}
                 </select>
               </div>
               <div class="flex items-center gap-2">
-                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-center">Bekal</span>
-                <select onchange="updateWeeklyCell('${dayName}', 'bekal', this.value)" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
-                  ${buildMenuOptions(row.bekal, '— Pilih Bekal —')}
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-center">Menu 3</span>
+                <select onchange="${onChangeAttr('bekal')}" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                  ${buildMenuOptions(row.bekal, '— Pilih Menu 3 —')}
+                </select>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="w-16 shrink-0 text-[10px] font-extrabold uppercase px-2 py-1 rounded-lg bg-purple-50 text-purple-700 text-center">Snack</span>
+                <select onchange="${onChangeAttr('snack')}" class="flex-1 min-w-0 bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1.5 text-xs font-semibold text-slate-800">
+                  ${buildMenuOptions(row.snack, '— Pilih Snack —')}
                 </select>
               </div>
             </div>
@@ -1716,32 +2152,69 @@
       mobileCards.innerHTML = mobileHtml;
     }
 
+    function updateSyncedWeeklyCell(plannerDay, dayName, field, value) {
+      if (!state.monthlyPlan[plannerDay]) {
+        state.monthlyPlan[plannerDay] = { siang: '', malam: '', bekal: '', snack: '', defrost: '' };
+      }
+      state.monthlyPlan[plannerDay][field] = value;
+
+      if (!state.weeklyPlan[dayName]) {
+        state.weeklyPlan[dayName] = { siang: '', malam: '', bekal: '', snack: '' };
+      }
+      state.weeklyPlan[dayName][field] = value;
+
+      if (field !== 'defrost' && !state.monthlyPlan[plannerDay].defrost) {
+        const sug = getSuggestedComponentsForDay(plannerDay);
+        if (sug.length > 0) {
+          state.monthlyPlan[plannerDay].defrost = sug.join(', ');
+        }
+      }
+
+      saveState();
+      renderDashboard();
+      renderMonthlyPlanner();
+      renderWeeklyPlanner();
+      lucide.createIcons();
+    }
+
     function updateWeeklyCell(dayName, field, value) {
       if (!state.weeklyPlan[dayName]) {
-        state.weeklyPlan[dayName] = { siang: '', malam: '', bekal: '' };
+        state.weeklyPlan[dayName] = { siang: '', malam: '', bekal: '', snack: '' };
       }
       state.weeklyPlan[dayName][field] = value;
       saveState();
     }
 
-    function applyWeeklyToFirst7Days() {
-      for (let d = 1; d <= 7; d++) {
-        const info = getDayInfo(d);
-        const tpl = state.weeklyPlan[info.fullDay] || { siang: '', malam: '', bekal: '' };
+    function applyWeeklyTemplateToSelectedBlock() {
+      const blocks = getMondaySundayBlocksForMonth();
+      const activeBlock = getActiveWeeklyBlock(blocks);
+      if (!activeBlock) return;
+
+      let appliedCount = 0;
+      activeBlock.days.forEach(dayItem => {
+        if (!dayItem.plannerDay) return;
+        const d = dayItem.plannerDay;
+        const tpl = state.weeklyPlan[dayItem.dayName] || { siang: '', malam: '', bekal: '', snack: '' };
+        const existingDefrost = state.monthlyPlan[d]?.defrost || '';
         state.monthlyPlan[d] = {
-          siang: tpl.siang,
-          malam: tpl.malam,
-          bekal: tpl.bekal,
-          defrost: ''
+          siang: tpl.siang || '',
+          malam: tpl.malam || '',
+          bekal: tpl.bekal || '',
+          snack: tpl.snack || '',
+          defrost: existingDefrost
         };
-        const sug = getSuggestedComponentsForDay(d);
-        if (sug.length > 0) {
-          state.monthlyPlan[d].defrost = sug.join(', ');
+        if (!state.monthlyPlan[d].defrost) {
+          const sug = getSuggestedComponentsForDay(d);
+          if (sug.length > 0) {
+            state.monthlyPlan[d].defrost = sug.join(', ');
+          }
         }
-      }
+        appliedCount++;
+      });
+
       saveState();
       renderAll();
-      showToast('Template mingguan diterapkan ke Hari 1–7!');
+      showToast(`Template diterapkan ke ${appliedCount} hari (${activeBlock.label})`);
     }
 
     function renderMasterMenu() {
@@ -1755,9 +2228,14 @@
             <div>
               <div class="flex items-start justify-between gap-2">
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 text-[10px] font-bold">${escapeHtml(menu.category)}</span>
-                <button onclick="deleteMasterMenu('${menu.id}')" title="Hapus Menu" class="text-slate-400 hover:text-rose-500 p-1">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openEditMenuModal('${menu.id}')" title="Edit Menu" class="text-slate-400 hover:text-emerald-600 p-1 rounded-lg hover:bg-emerald-50 transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="deleteMasterMenu('${menu.id}')" title="Hapus Menu" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg hover:bg-rose-50 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
               <h3 class="text-base font-extrabold text-slate-900 mt-2">${escapeHtml(menu.name)}</h3>
               <p class="text-xs text-slate-500 mt-1 leading-relaxed">${escapeHtml(menu.note || 'Menu andalan keluarga')}</p>
@@ -1775,6 +2253,83 @@
           </div>
         `;
       }).join('');
+    }
+
+    function openEditMenuModal(id) {
+      const menu = state.masterMenus.find(m => m.id === id);
+      if (!menu) return;
+      document.getElementById('editMenuId').value = menu.id;
+      document.getElementById('editMenuName').value = menu.name || '';
+      const catSel = document.getElementById('editMenuCategory');
+      if (menu.category && !Array.from(catSel.options).some(o => o.value === menu.category)) {
+        const opt = document.createElement('option');
+        opt.value = menu.category;
+        opt.textContent = menu.category;
+        catSel.appendChild(opt);
+      }
+      catSel.value = menu.category || 'Lauk Utama';
+      document.getElementById('editMenuNote').value = menu.note || '';
+      const modal = document.getElementById('editMenuModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeEditMenuModal() {
+      const modal = document.getElementById('editMenuModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedMenu(e) {
+      e.preventDefault();
+      const id = document.getElementById('editMenuId').value;
+      const newName = document.getElementById('editMenuName').value.trim();
+      const newCat = document.getElementById('editMenuCategory').value;
+      const newNote = document.getElementById('editMenuNote').value.trim();
+      if (!newName) return;
+
+      if (state.masterMenus.some(m => m.id !== id && m.name.toLowerCase() === newName.toLowerCase())) {
+        showToast('Menu dengan nama tersebut sudah ada');
+        return;
+      }
+
+      const menu = state.masterMenus.find(m => m.id === id);
+      if (!menu) return;
+
+      const oldName = menu.name;
+      menu.name = newName;
+      menu.category = newCat;
+      menu.note = newNote;
+
+      if (oldName && oldName !== newName) {
+        state.components.forEach(c => {
+          c.menus = (c.menus || []).map(mn => mn === oldName ? newName : mn);
+        });
+        for (let d = 1; d <= 30; d++) {
+          const p = state.monthlyPlan[d];
+          if (p) {
+            if (p.siang === oldName) p.siang = newName;
+            if (p.malam === oldName) p.malam = newName;
+            if (p.bekal === oldName) p.bekal = newName;
+            if (p.snack === oldName) p.snack = newName;
+          }
+        }
+        Object.keys(state.weeklyPlan || {}).forEach(day => {
+          const wp = state.weeklyPlan[day];
+          if (wp) {
+            if (wp.siang === oldName) wp.siang = newName;
+            if (wp.malam === oldName) wp.malam = newName;
+            if (wp.bekal === oldName) wp.bekal = newName;
+            if (wp.snack === oldName) wp.snack = newName;
+          }
+        });
+      }
+
+      closeEditMenuModal();
+      saveState(false);
+      renderAll();
+      showToast('Menu berhasil diperbarui');
     }
 
     function addMasterMenu(e) {
@@ -1848,9 +2403,14 @@
                     <p class="text-[11px] text-slate-500">${escapeHtml(comp.storage || 'Simpan di freezer')}</p>
                   </div>
                 </div>
-                <button onclick="deleteComponent('${comp.id}')" title="Hapus Komponen" class="text-slate-400 hover:text-rose-500 p-1">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
+                <div class="flex items-center gap-1">
+                  <button type="button" onclick="openEditCompModal('${comp.id}')" title="Edit Komponen" class="text-slate-400 hover:text-sky-600 p-1 rounded-lg hover:bg-sky-50 transition">
+                    <i data-lucide="pencil" class="w-4 h-4"></i>
+                  </button>
+                  <button type="button" onclick="deleteComponent('${comp.id}')" title="Hapus Komponen" class="text-slate-400 hover:text-rose-500 p-1 rounded-lg hover:bg-rose-50 transition">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
+                </div>
               </div>
 
               <div class="mt-3 pt-3 border-t border-slate-100">
@@ -1908,6 +2468,69 @@
       saveState(false);
       renderComponentDatabase();
       lucide.createIcons();
+    }
+
+    function openEditCompModal(id) {
+      const comp = state.components.find(c => c.id === id);
+      if (!comp) return;
+      document.getElementById('editCompId').value = comp.id;
+      document.getElementById('editCompName').value = comp.name || '';
+      document.getElementById('editCompStatus').value = comp.status || 'Tersedia';
+      document.getElementById('editCompStorage').value = comp.storage || '';
+
+      const linkedSet = new Set(comp.menus || []);
+      const cbContainer = document.getElementById('editCompMenuCheckboxes');
+      cbContainer.innerHTML = state.masterMenus.map(m => `
+        <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200 text-xs font-medium text-slate-700 cursor-pointer hover:border-sky-400">
+          <input type="checkbox" name="editCompMenuLink" value="${escapeHtml(m.name)}" ${linkedSet.has(m.name) ? 'checked' : ''} class="rounded accent-sky-600" />
+          <span>${escapeHtml(m.name)}</span>
+        </label>
+      `).join('');
+
+      const modal = document.getElementById('editCompModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeEditCompModal() {
+      const modal = document.getElementById('editCompModal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function saveEditedComponent(e) {
+      e.preventDefault();
+      const id = document.getElementById('editCompId').value;
+      const newName = document.getElementById('editCompName').value.trim();
+      const newStatus = document.getElementById('editCompStatus').value;
+      const newStorage = document.getElementById('editCompStorage').value.trim();
+      const checkedMenus = Array.from(document.querySelectorAll('input[name="editCompMenuLink"]:checked')).map(cb => cb.value);
+      if (!newName) return;
+
+      const comp = state.components.find(c => c.id === id);
+      if (!comp) return;
+
+      const oldName = comp.name;
+      comp.name = newName;
+      comp.status = newStatus;
+      comp.storage = newStorage;
+      comp.menus = checkedMenus;
+
+      if (oldName && oldName !== newName) {
+        for (let d = 1; d <= 30; d++) {
+          const p = state.monthlyPlan[d];
+          if (p && p.defrost) {
+            const parts = p.defrost.split(',').map(s => s.trim()).filter(Boolean);
+            p.defrost = parts.map(pt => pt === oldName ? newName : pt).join(', ');
+          }
+        }
+      }
+
+      closeEditCompModal();
+      saveState(false);
+      renderAll();
+      showToast('Komponen berhasil diperbarui');
     }
 
     function deleteComponent(id) {
@@ -1996,4 +2619,4 @@
     loadFromCloud(false);
   </script>
 </body>
-</html>
+  </html>
